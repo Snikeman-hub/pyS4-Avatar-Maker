@@ -1,6 +1,6 @@
 from pathlib import Path
 from .models import AvatarPackage, UserType, FTPConfig, BatchResult
-from .utils import zip_files, convert_to_dds
+from .utils import zip_files, convert_to_dds, make_circular_avatar_png
 import shutil
 import json
 import logging
@@ -14,8 +14,7 @@ def process_avatar(pkg: AvatarPackage, tmp_dir: Path):
         tmp_dir.mkdir(exist_ok=True)
         base_img = pkg.image_path
         png_path = tmp_dir / 'avatar.png'
-        shutil.copy(base_img, png_path)
-        logger.info(f"Copied base image to {png_path}")
+        make_circular_avatar_png(base_img, png_path)
         sizes = [440, 260, 128, 64]
         dds_paths = []
         for size in sizes:

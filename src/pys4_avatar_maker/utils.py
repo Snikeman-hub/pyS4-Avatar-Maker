@@ -2,10 +2,24 @@ import zipfile
 from pathlib import Path
 from typing import List
 import logging
+from PIL import Image
 
-from .dxt1_encoder import convert_to_dds_bc1
+from .dxt1_encoder import convert_to_dds_bc1, apply_circular_mask
 
 logger = logging.getLogger("pys4_avatar_maker.utils")
+
+def make_circular_avatar_png(image_path: Path, png_path: Path):
+    """Center-crops to square and cuts a circular alpha mask into the
+    flat avatar.png, so it matches the round look of PSN's own avatar
+    images instead of showing hard square corners.
+    """
+    try:
+        img = apply_circular_mask(Image.open(image_path))
+        img.save(png_path)
+        logger.info(f"Saved circular avatar PNG {png_path}")
+    except Exception as e:
+        logger.error(f"Failed to create circular avatar PNG {png_path}: {e}", exc_info=True)
+        raise RuntimeError(f"Error creating circular avatar PNG: {e}") from e
 
 def zip_files(file_paths: List[Path], zip_path: Path):
     try:
